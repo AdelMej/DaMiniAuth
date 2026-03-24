@@ -1,0 +1,3 @@
+@startuml
+[Auth backend] --> [Postgre SQL]
+@enduml
