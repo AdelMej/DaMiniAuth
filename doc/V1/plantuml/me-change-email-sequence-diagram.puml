@@ -1,0 +1,61 @@
+@startuml
+participant bob
+participant backend
+participant sendGrid
+database database
+
+bob --> backend: email change request (new email)
+
+alt valid jwt
+
+  backend --> backend: extract actor from jwt
+
+  backend --> backend: verify new email format
+
+  alt new email valid format
+
+    backend --> database: fetch user data
+
+    backend --> backend: compare new and old email
+
+    alt same email
+
+      backend --> bob: no-op
+
+    else different email
+
+      backend --> database: does email exist?
+
+      alt email not found
+
+        backend --> backend: generate token
+
+        backend --> database: upsert token
+
+        backend --> backend: generate verification link
+
+        backend --> sendGrid: send link in email
+
+        backend --> bob: "check your email"
+
+      else email found
+
+        backend --> bob: email already in use (conflict)
+
+      end
+
+    end
+  
+  else new email invalid format
+
+    backend --> bob: invalid email format
+
+  end
+
+else invalid jwt
+
+  backend --> bob: invalid or expired token (unauthorized)
+
+end
+
+@enduml

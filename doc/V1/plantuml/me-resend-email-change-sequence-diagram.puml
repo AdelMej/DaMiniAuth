@@ -1,0 +1,39 @@
+@startuml
+participant bob
+participant backend
+participant sendGrid
+database database
+
+bob --> backend: resend email change email
+
+alt valid jwt
+
+  backend --> backend: extract actor from jwt
+
+  backend --> database: fetch email change request
+
+  alt request found
+
+    backend --> backend: generate token
+
+    backend --> database: upsert token
+
+    backend --> backend: generate link
+
+    backend --> sendGrid: send new link
+
+    backend --> bob: "If an email change is pending, a new link has been sent."
+
+  else request not found
+
+    backend --> bob: "If an email change is pending, a new link has been sent."
+
+  end
+
+else invalid jwt
+
+  backend --> bob: invalid or expired token (unauthorized)
+
+end
+
+@enduml

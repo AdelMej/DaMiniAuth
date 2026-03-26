@@ -1,0 +1,29 @@
+@startuml
+participant bob
+participant backend
+participant sendGrid
+database database
+
+bob --> backend: resend email verification (email)
+
+backend --> database: fetch user data with email
+
+alt email found and not verified
+
+    backend --> backend: generate new token
+
+    backend --> database: update token (new token + ttl)
+
+    backend --> backend: generate verification link
+
+    backend --> sendGrid: send verification link
+
+else email not found or verified
+
+  note right of backend: no email sent
+
+end
+
+backend --> bob: "If the email is associated with an account, you will receive an email."
+
+@enduml

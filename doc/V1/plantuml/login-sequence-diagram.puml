@@ -1,0 +1,36 @@
+@startuml
+actor bob
+participant backend 
+database database
+
+bob --> backend: authenticate with credentials
+backend --> database: fetch user info
+database --> backend: send user info
+
+alt user found
+
+  backend --> backend: hash(input_password) + compare with stored hash
+
+  alt valid password
+
+  backend --> backend: generate access token
+  backend --> backend: generate refresh token
+
+  backend --> backend: hash refresh token
+  backend --> database: store hashed refresh token (linked to user/session)
+
+  backend --> bob: set HTTP-only cookie (refresh token)
+  backend --> bob: return access token (in response body)
+
+  else invalid password
+  
+    backend --> bob: invalid credentials
+  
+  end
+
+else user not found
+
+  backend --> bob: invalid credentials
+
+end
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+participant bob
+participant backend
+database database
+
+bob --> backend: request my data
+
+alt valid jwt
+
+  backend --> backend: extract actor (sub from jwt)
+
+  backend --> database: fetch user data (sub)
+
+  backend --> bob: send user data
+
+else invalid or missing jwt
+
+  backend --> bob: 401 Unauthorized
+
+end
+
+@enduml

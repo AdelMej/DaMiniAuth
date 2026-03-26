@@ -1,0 +1,68 @@
+@startuml
+actor bob
+participant backend
+participant sendGrid
+database database
+
+bob --> backend: registration request (request body)
+
+backend --> backend: verify email format
+alt valid format
+
+  backend --> database: does email exist?
+  alt email not found
+
+    backend --> backend: verify password format
+
+    alt valid format
+
+      backend --> backend: verify password strength
+
+      alt password is strong
+
+        backend --> backend: hash password
+
+        backend --> backend: generate validation token
+
+        backend --> database: store user (is_verified=false) + token + expiration
+
+        backend --> sendGrid: send token link in email (validation)
+
+        backend --> bob: "If the request is valid, you will receive an email"
+
+      else password is weak
+          
+        backend --> bob: password too weak
+
+      end
+
+    else invalid format
+        
+      backend --> bob: invalid password format
+
+    end
+
+  else email already exists
+
+    alt email unverified
+
+    backend --> backend: generate validation token
+
+    backend --> database: replace old token
+
+    backend --> sendGrid: send token link in email (validation)
+
+    backend --> bob: "If the request is valid, you will receive an email"
+
+    else email verified
+
+    backend --> bob: "If the request is valid, you will receive an email"
+
+    end
+  end
+else invalid format
+
+  backend --> bob: invalid email format
+
+end
+@enduml

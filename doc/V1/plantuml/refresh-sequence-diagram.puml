@@ -1,0 +1,44 @@
+@startuml
+participant frontend
+participant backend
+database database
+
+frontend --> backend: refresh access token (cookie)
+
+backend --> backend: does cookie exist ?
+
+alt cookie found
+
+  backend --> backend: hash refresh token
+
+  backend --> database: fetch refresh token (by hash)
+
+  database --> backend: send refresh token data
+  
+  alt valid token
+
+    backend --> backend: generate new refresh token
+
+    backend --> backend: hash new refresh token
+
+    backend --> database: rotate refresh token
+
+    backend --> backend: generate access token
+
+    backend --> frontend: send refresh token (HTTP-ONLY cookie)
+
+    backend --> frontend: send access token
+
+  else invalid or expired token
+
+    backend --> frontend: invalid or expired token
+
+  end
+
+else cookie not found
+
+  backend --> frontend: invalid or expired token
+
+end
+
+@enduml

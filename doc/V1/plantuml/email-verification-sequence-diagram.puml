@@ -1,0 +1,40 @@
+@startuml
+actor bob
+participant frontend
+participant backend
+database database
+
+bob --> frontend: click validation link
+
+frontend --> frontend: extract token from the link
+
+frontend --> backend: initalize validation with token
+
+backend --> database: does token exist?
+
+alt token exist
+
+  backend --> database: is token expired?
+
+  alt valid token
+
+    backend --> database: mark email as verified
+
+    backend --> database: invalidate token
+
+    backend --> frontend: "email is verfied"
+
+  else expired token
+
+    backend --> frontend: "expired or invalid token"
+
+  end
+
+else missing token
+
+  backend --> frontend: "expired or invalid token"
+  
+end
+
+  frontend --> bob: redirect to login
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+participant bob
+participant frontend
+participant backend
+database database
+
+bob --> frontend: click change mail link
+
+frontend --> backend: email change verification with token
+
+backend --> backend: hash token
+
+backend --> database: fetch request by token_hash
+
+alt token exist and not expired
+
+  backend --> database: update user email
+
+  backend --> database: delete email change request
+
+  backend --> frontend: "email successfully updated"
+
+else token does not exist or is expired
+
+  backend --> frontend: invalid or expired token
+
+end
+
+@enduml
